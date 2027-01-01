@@ -78,11 +78,14 @@ export function renderEmailShell({
   bodyHtml,
   ctaLabel,
   ctaHref,
+  footerNote = "You&rsquo;re receiving this because of activity on your ShipMova account.",
 }: {
   heading: string;
   bodyHtml: string;
   ctaLabel?: string;
   ctaHref?: string;
+  /** Why they got this email (HTML), for people without an account. */
+  footerNote?: string;
 }): string {
   const button =
     ctaLabel && ctaHref
@@ -125,7 +128,7 @@ export function renderEmailShell({
             <tr>
               <td style="padding:20px 32px; background-color:#F3F3F1; border-top:1px solid #E4E4E4;">
                 <p style="margin:0; font-size:12px; line-height:18px; color:#5C7086;">
-                  You&rsquo;re receiving this because of activity on your ShipMova account.
+                  ${footerNote}
                 </p>
               </td>
             </tr>

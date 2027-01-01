@@ -823,7 +823,7 @@ const waitlistJoinedAt = new Intl.DateTimeFormat("en-US", {
 /** What a signup is told to expect next, by audience — kept to one line. */
 const WAITLIST_CONFIRM_LINE: Record<WaitlistAudience, (country: string) => string> = {
   buyer: (country) => `We&rsquo;ll email you the moment buying opens in ${country}.`,
-  seller: (country) => `We&rsquo;ll email you the moment buyers can reserve in ${country}.`,
+  seller: () => "We&rsquo;ll email you the moment buyers can start reserving cars.",
   shipper: (country) => `We&rsquo;ll email you as soon as ShipMova is ready for shippers in ${country}.`,
   inspector: (country) => `We&rsquo;ll email you as soon as ShipMova is ready for inspectors in ${country}.`,
   clearing_agent: (country) =>
@@ -851,6 +851,9 @@ export async function notifyWaitlistSignup({
   country: WaitlistCountryCode;
 }): Promise<boolean> {
   const countryName = WAITLIST_COUNTRIES.find((c) => c.code === country)?.name ?? country;
+  // As it reads in a sentence ("opens in …").
+  const countryInText =
+    country === "OTHER" ? "your country" : country === "US" ? "the United States" : countryName;
   const roleLabel = WAITLIST_AUDIENCE_LABEL[audience];
 
   let confirmed = false;
@@ -860,7 +863,8 @@ export async function notifyWaitlistSignup({
       subject: "You're on the list",
       html: renderEmailShell({
         heading: "You're on the list",
-        bodyHtml: `<p style="margin:0 0 8px;">Thanks for joining the ShipMova waitlist. ${WAITLIST_CONFIRM_LINE[audience](escapeHtml(countryName))}</p><p style="margin:0;">ShipMova will never ask you to pay a person directly. If anyone does, it&rsquo;s a scam &mdash; stop and message us.</p>`,
+        bodyHtml: `<p style="margin:0 0 8px;">Thanks for joining the ShipMova waitlist. ${WAITLIST_CONFIRM_LINE[audience](countryInText)}</p><p style="margin:0;">ShipMova will never ask you to pay a person directly. If anyone does, it&rsquo;s a scam &mdash; stop and message us.</p>`,
+        footerNote: "You&rsquo;re receiving this because you joined the ShipMova waitlist.",
       }),
     });
   }

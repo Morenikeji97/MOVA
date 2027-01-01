@@ -37,8 +37,9 @@ test("prelaunch is off only for 'false' (any case, trimmed)", () => {
 // ---------------------------------------------------------------------------
 
 test("waitlist: email alone is enough, and is lower-cased", () => {
-  assert.deepEqual(validateWaitlist({ email: " Ada@Example.com ", whatsapp: "", country: "NG" }), {
+  assert.deepEqual(validateWaitlist({ name: "Ada", email: " Ada@Example.com ", whatsapp: "", country: "NG" }), {
     ok: true,
+    name: "Ada",
     email: "ada@example.com",
     whatsapp: null,
     country: "NG",
@@ -46,12 +47,21 @@ test("waitlist: email alone is enough, and is lower-cased", () => {
 });
 
 test("waitlist: WhatsApp alone is enough, stored as +digits", () => {
-  assert.deepEqual(validateWaitlist({ email: "", whatsapp: "+234 803 123 4567", country: "GH" }), {
+  assert.deepEqual(validateWaitlist({ name: "Ada", email: "", whatsapp: "+234 803 123 4567", country: "GH" }), {
     ok: true,
+    name: "Ada",
     email: null,
     whatsapp: "+2348031234567",
     country: "GH",
   });
+});
+
+test("waitlist: a name is required, trimmed, and at most 120 characters", () => {
+  const base = { email: "ada@example.com", whatsapp: "", country: "NG" };
+  assert.deepEqual(validateWaitlist({ ...base, name: "  " }), { ok: false, error: "Enter your name." });
+  assert.equal(validateWaitlist({ ...base, name: "a".repeat(121) }).ok, false);
+  const r = validateWaitlist({ ...base, name: " Ada Obi " });
+  assert.ok(r.ok && r.name === "Ada Obi");
 });
 
 // ---------------------------------------------------------------------------
@@ -132,25 +142,25 @@ test("whatsapp: too short or too long international numbers are rejected", () =>
 });
 
 test("waitlist: a national number is stored internationally for the chosen country", () => {
-  const r = validateWaitlist({ email: "", whatsapp: "0803 123 4567", country: "NG" });
-  assert.deepEqual(r, { ok: true, email: null, whatsapp: "+2348031234567", country: "NG" });
+  const r = validateWaitlist({ name: "Ada", email: "", whatsapp: "0803 123 4567", country: "NG" });
+  assert.deepEqual(r, { ok: true, name: "Ada", email: null, whatsapp: "+2348031234567", country: "NG" });
 });
 
 test("waitlist: needs one of email or WhatsApp", () => {
-  const r = validateWaitlist({ email: " ", whatsapp: "", country: "NG" });
+  const r = validateWaitlist({ name: "Ada", email: " ", whatsapp: "", country: "NG" });
   assert.equal(r.ok, false);
 });
 
 test("waitlist: rejects a malformed email", () => {
-  assert.equal(validateWaitlist({ email: "ada@", whatsapp: "", country: "NG" }).ok, false);
+  assert.equal(validateWaitlist({ name: "Ada", email: "ada@", whatsapp: "", country: "NG" }).ok, false);
 });
 
 test("waitlist: rejects a WhatsApp number with letters", () => {
-  assert.equal(validateWaitlist({ email: "", whatsapp: "call me", country: "NG" }).ok, false);
+  assert.equal(validateWaitlist({ name: "Ada", email: "", whatsapp: "call me", country: "NG" }).ok, false);
 });
 
 test("waitlist: rejects an unknown country", () => {
-  assert.equal(validateWaitlist({ email: "a@b.co", whatsapp: "", country: "XX" }).ok, false);
+  assert.equal(validateWaitlist({ name: "Ada", email: "a@b.co", whatsapp: "", country: "XX" }).ok, false);
 });
 
 // ---------------------------------------------------------------------------

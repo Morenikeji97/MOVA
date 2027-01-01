@@ -3,6 +3,7 @@ import { BUYER_PROTECTION_POLICY_PATH } from "@/lib/policy";
 import { whatsappLink } from "@/lib/whatsapp";
 import { SERVICE_COUNTRIES } from "@/lib/shipping";
 import { Logo } from "@/components/ui/logo";
+import { SocialLinks } from "@/components/ui/social-links";
 import { isCountryOpenForBuyers } from "@/lib/country-access";
 
 const PLATFORM_LINKS = [
@@ -49,6 +50,7 @@ export function Footer() {
             <p className="mt-4 max-w-xs text-sm text-white/60">
               Quality vehicles from the U.S. to West Africa.
             </p>
+            <SocialLinks dark className="mt-5" />
           </div>
 
           <FooterColumn title="Platform">

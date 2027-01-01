@@ -176,13 +176,14 @@ export function validatePartnerWaitlist(input: PartnerWaitlistInput): PartnerWai
 }
 
 export type WaitlistInput = {
+  name: string;
   email: string;
   whatsapp: string;
   country: string;
 };
 
 export type WaitlistValidation =
-  | { ok: true; email: string | null; whatsapp: string | null; country: WaitlistCountryCode }
+  | { ok: true; name: string; email: string | null; whatsapp: string | null; country: WaitlistCountryCode }
   | { ok: false; error: string };
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -289,16 +290,19 @@ function nationalError(country: Exclude<WaitlistCountryCode, "OTHER">): Whatsapp
 }
 
 /**
- * Validates a waitlist signup: an email or a WhatsApp number (or both), plus
- * a country. The normalized values always satisfy the CHECK constraints on
+ * Validates a waitlist signup: a name, an email or a WhatsApp number (or
+ * both), and a country. The normalized values always satisfy the CHECK constraints on
  * public.waitlist_signups, so the form gives a friendly error instead of a
  * raw constraint violation.
  */
 export function validateWaitlist(input: WaitlistInput): WaitlistValidation {
+  const name = input.name.trim();
   const email = input.email.trim();
   const whatsappRaw = input.whatsapp.trim();
   const country = input.country.trim();
 
+  if (!name) return { ok: false, error: "Enter your name." };
+  if (name.length > 120) return { ok: false, error: "That name is too long." };
   if (!email && !whatsappRaw) {
     return { ok: false, error: "Enter an email address or a WhatsApp number." };
   }
@@ -318,6 +322,7 @@ export function validateWaitlist(input: WaitlistInput): WaitlistValidation {
   }
   return {
     ok: true,
+    name,
     email: email ? email.toLowerCase() : null,
     whatsapp,
     country: known.code,

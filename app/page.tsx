@@ -205,79 +205,98 @@ export default async function Home() {
             Browse, inspect, and ship with confidence on a trusted U.S.–West Africa vehicle marketplace.
           </p>
 
-          <form
-            action="/browse"
-            method="get"
-            role="search"
-            className="mt-8 flex max-w-3xl flex-col gap-2 rounded-card bg-white p-2 text-ink shadow-card sm:flex-row sm:items-center"
-          >
-            <label className="relative flex items-center sm:w-48">
-              <span className="sr-only">Make</span>
-              <select
-                name="make"
-                defaultValue=""
-                className={inputClasses({ className: "w-full appearance-none pr-9" })}
+          {/* Before launch the waitlist is the main action: first on phones,
+              beside the search on desktop. */}
+          <div className={cn("mt-8", prelaunch && "grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start")}>
+            {prelaunch ? (
+              <div id="waitlist" className="scroll-mt-4 lg:order-last">
+                <WaitlistForm
+                  source="home"
+                  askRole
+                  compact
+                  intro="We're launching soon. Leave an email or WhatsApp number and we'll tell you the moment we open."
+                  className="w-full max-w-md lg:max-w-none"
+                />
+              </div>
+            ) : null}
+            <div className="min-w-0">
+              <form
+                action="/browse"
+                method="get"
+                role="search"
+                className="flex max-w-3xl flex-col gap-2 rounded-card bg-white p-2 text-ink shadow-card sm:flex-row sm:items-center"
               >
-                <option value="">Any make</option>
-                {makes.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
+                <label className="relative flex items-center sm:w-48">
+                  <span className="sr-only">Make</span>
+                  <select
+                    name="make"
+                    defaultValue=""
+                    className={inputClasses({ className: "w-full appearance-none pr-9" })}
+                  >
+                    <option value="">Any make</option>
+                    {makes.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDownIcon size={18} className="pointer-events-none absolute right-3 text-muted" />
+                </label>
+                <label className="flex-1">
+                  <span className="sr-only">Keyword</span>
+                  <input
+                    type="search"
+                    name="q"
+                    placeholder="Model, trim or keyword"
+                    maxLength={80}
+                    enterKeyHint="search"
+                    autoComplete="off"
+                    className={inputClasses({ className: "w-full" })}
+                  />
+                </label>
+                <button type="submit" className={buttonClasses({ className: "w-full sm:w-auto" })}>
+                  <SearchIcon size={18} />
+                  Search
+                </button>
+              </form>
+
+              <ul aria-label="Browse by category" className="mt-4 flex flex-wrap gap-2">
+                {CATEGORY_CHIPS.map((chip) => (
+                  <li key={chip.href}>
+                    <Link
+                      href={chip.href}
+                      className="flex h-11 items-center rounded-full border border-white/30 px-4 text-sm font-medium text-white hover:border-white hover:bg-white/10"
+                    >
+                      {chip.label}
+                    </Link>
+                  </li>
                 ))}
-              </select>
-              <ChevronDownIcon size={18} className="pointer-events-none absolute right-3 text-muted" />
-            </label>
-            <label className="flex-1">
-              <span className="sr-only">Keyword</span>
-              <input
-                type="search"
-                name="q"
-                placeholder="Model, trim or keyword"
-                maxLength={80}
-                enterKeyHint="search"
-                autoComplete="off"
-                className={inputClasses({ className: "w-full" })}
-              />
-            </label>
-            <button type="submit" className={buttonClasses({ className: "w-full sm:w-auto" })}>
-              <SearchIcon size={18} />
-              Search
-            </button>
-          </form>
+              </ul>
 
-          <ul aria-label="Browse by category" className="mt-4 flex flex-wrap gap-2">
-            {CATEGORY_CHIPS.map((chip) => (
-              <li key={chip.href}>
+              {signedOut ? (
                 <Link
-                  href={chip.href}
-                  className="flex h-11 items-center rounded-full border border-white/30 px-4 text-sm font-medium text-white hover:border-white hover:bg-white/10"
+                  href="#refer"
+                  className="mt-6 flex h-11 w-fit items-center gap-2 rounded-full border border-white bg-white px-4 text-sm font-bold text-ink hover:bg-white/90"
                 >
-                  {chip.label}
+                  Earn ${REFERRAL_PAYOUT_AMOUNT_USD.toLocaleString()} with ShipMova <ArrowRightIcon size={16} />
                 </Link>
-              </li>
-            ))}
-          </ul>
-
-          {signedOut ? (
-            <Link
-              href="#refer"
-              className="mt-6 flex h-11 w-fit items-center gap-2 rounded-full border border-white bg-white px-4 text-sm font-bold text-ink hover:bg-white/90"
-            >
-              Earn ${REFERRAL_PAYOUT_AMOUNT_USD.toLocaleString()} with ShipMova <ArrowRightIcon size={16} />
-            </Link>
-          ) : null}
+              ) : null}
+            </div>
+          </div>
         </div>
 
-        <Link
-          href="/how-it-works#shipping"
-          className="absolute bottom-8 right-8 hidden w-72 rounded-card border border-white/15 bg-ink/70 p-5 backdrop-blur hover:border-white/40 lg:block"
-        >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">Learn more</p>
-          <p className="mt-1 flex items-center justify-between gap-3 font-display text-lg font-bold">
-            About shipping to West Africa
-            <ArrowRightIcon size={20} />
-          </p>
-        </Link>
+        {prelaunch ? null : (
+          <Link
+            href="/how-it-works#shipping"
+            className="absolute bottom-8 right-8 hidden w-72 rounded-card border border-white/15 bg-ink/70 p-5 backdrop-blur hover:border-white/40 lg:block"
+          >
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">Learn more</p>
+            <p className="mt-1 flex items-center justify-between gap-3 font-display text-lg font-bold">
+              About shipping to West Africa
+              <ArrowRightIcon size={20} />
+            </p>
+          </Link>
+        )}
       </section>
 
       {/* ---------------- Trust row ---------------- */}
@@ -410,14 +429,6 @@ export default async function Home() {
                 </Link>
               </div>
             </div>
-          </div>
-        </section>
-      ) : null}
-
-      {prelaunch ? (
-        <section id="waitlist" className="scroll-mt-4 border-b border-line bg-white">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-            <WaitlistForm source="home" className="max-w-3xl" />
           </div>
         </section>
       ) : null}

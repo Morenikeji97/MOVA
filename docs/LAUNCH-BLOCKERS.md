@@ -217,6 +217,14 @@ the copy can be changed instead if a feature is dropped.
       hero 1600×1000 and 800×1000, cards 800×500), drop `TEMP-AI` from the
       names and update `lib/home-images.ts`.
 
+## Pending migrations
+
+- [ ] **0072 `waitlist_unique_email`** — one buyer/seller waitlist signup per
+      email. Only adds a unique index; nothing is deleted. First run the
+      read-only duplicate check in the file's header: if it returns rows,
+      decide which to keep before applying. The app already turns repeat
+      signups away on its own; the index makes that airtight.
+
 ## Pre-launch cleanup
 
 Test data in the production database (previews and shipmova.com share one
