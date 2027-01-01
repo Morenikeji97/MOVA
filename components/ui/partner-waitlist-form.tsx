@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { NIGERIA_PORTS } from "@/lib/prelaunch";
 import { joinPartnerWaitlist } from "@/app/waitlist/actions";
 import { inputClasses } from "@/components/ui/input-classes";
+import { SocialLinks } from "@/components/ui/social-links";
 
 const input = inputClasses();
 
@@ -38,6 +39,7 @@ export function PartnerWaitlistForm({
             We&rsquo;ll be in touch on WhatsApp or email as ShipMova gets ready to launch.
             {state.confirmed ? " Check your inbox (and spam) for a confirmation." : ""}
           </p>
+          <SocialLinks className="mt-4" />
         </div>
       </div>
     );

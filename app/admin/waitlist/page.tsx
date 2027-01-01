@@ -9,6 +9,7 @@ import {
   type WaitlistAudience,
 } from "@/lib/prelaunch";
 import { requireAdminMfa } from "@/lib/admin-mfa";
+import { buttonClasses } from "@/components/ui/button";
 import { BackLink, DashboardShell } from "@/components/ui/dashboard";
 
 const joined = new Intl.DateTimeFormat("en-US", {
@@ -34,6 +35,8 @@ const SOURCE_LABEL: Record<string, string> = {
   clearing_agents: "Clearing agents page",
 };
 
+const PAGE_SIZE = 50;
+
 const isAudience = (v: unknown): v is WaitlistAudience =>
   (WAITLIST_AUDIENCES as readonly string[]).includes(v as string);
 
@@ -46,9 +49,10 @@ const isAudience = (v: unknown): v is WaitlistAudience =>
 export default async function AdminWaitlistPage({
   searchParams,
 }: {
-  searchParams: Promise<{ audience?: string }>;
+  searchParams: Promise<{ audience?: string; page?: string }>;
 }) {
-  const { audience: rawAudience } = await searchParams;
+  const { audience: rawAudience, page: rawPage } = await searchParams;
+  const page = /^[1-9]\d{0,5}$/.test(rawPage ?? "") ? Number(rawPage) : 1;
   const audience = isAudience(rawAudience) ? rawAudience : null;
 
   const supabase = await createClient();
@@ -67,9 +71,14 @@ export default async function AdminWaitlistPage({
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
-    .limit(500);
+    .order("id")
+    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (audience) query = query.eq("audience", audience);
-  const { data: rows, count } = await query;
+  const { data: rows, count, error } = await query;
+
+  const filterQuery = audience ? `audience=${audience}` : "";
+  const pageHref = (n: number) => `/admin/waitlist?${filterQuery ? `${filterQuery}&` : ""}page=${n}`;
+  const hasOlder = (count ?? 0) > page * PAGE_SIZE;
 
   const filters: { label: string; href: string; active: boolean }[] = [
     { label: "All", href: "/admin/waitlist", active: audience === null },
@@ -92,7 +101,7 @@ export default async function AdminWaitlistPage({
             href={f.href}
             aria-current={f.active ? "page" : undefined}
             className={cn(
-              "rounded-full border px-3 py-1 text-sm",
+              "flex h-11 items-center rounded-full border px-4 text-sm",
               f.active ? "border-ink bg-ink text-white" : "border-line text-ink hover:border-ink",
             )}
           >
@@ -104,10 +113,24 @@ export default async function AdminWaitlistPage({
       <p className="mt-3 text-sm text-muted">
         {count ?? 0} signup{count === 1 ? "" : "s"}
         {audience ? ` · ${WAITLIST_AUDIENCE_LABEL[audience]}` : ""}
-        {(count ?? 0) > 500 ? " — showing the newest 500" : ""}.
+.
       </p>
 
-      {(rows ?? []).length === 0 ? (
+      {/* A plain link, not <Link>: prefetching it would run (and log) an export. */}
+      {count ? (
+        <a
+          href={`/admin/waitlist/export${filterQuery ? `?${filterQuery}` : ""}`}
+          className={buttonClasses({ variant: "secondary", className: "mt-4 w-full sm:w-auto" })}
+        >
+          Export CSV
+        </a>
+      ) : null}
+
+      {error ? (
+        <p role="alert" className="mt-6 rounded-lg border border-copper-100 bg-copper-50 p-3 text-sm text-copper-700">
+          Couldn&rsquo;t load the waitlist. Refresh to try again.
+        </p>
+      ) : (rows ?? []).length === 0 ? (
         <p className="mt-8 text-muted">No signups{audience ? " for this audience" : ""} yet.</p>
       ) : (
         <ul className="mt-6 divide-y divide-line rounded-card border border-line bg-white shadow-card">
@@ -155,6 +178,21 @@ export default async function AdminWaitlistPage({
           ))}
         </ul>
       )}
+
+      {page > 1 || hasOlder ? (
+        <nav aria-label="Pages" className="mt-6 flex gap-3">
+          {page > 1 ? (
+            <Link href={pageHref(page - 1)} className={buttonClasses({ variant: "secondary" })}>
+              &larr; Newer
+            </Link>
+          ) : null}
+          {hasOlder ? (
+            <Link href={pageHref(page + 1)} className={buttonClasses({ variant: "secondary" })}>
+              Older &rarr;
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </DashboardShell>
   );
 }

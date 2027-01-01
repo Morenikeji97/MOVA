@@ -46,3 +46,11 @@ test("escapeHtml neutralises markup typed into a form", () => {
     "&lt;a href=&quot;x&quot;&gt;Bob&#39;s &amp; Co&lt;/a&gt;",
   );
 });
+
+test("renderEmailShell explains the email as account activity unless told otherwise", () => {
+  const base = { heading: "Test", bodyHtml: "<p>Body</p>" };
+  assert.match(renderEmailShell(base), /activity on your ShipMova account/);
+  const waitlist = renderEmailShell({ ...base, footerNote: "You joined the waitlist." });
+  assert.match(waitlist, /You joined the waitlist\./);
+  assert.doesNotMatch(waitlist, /activity on your ShipMova account/);
+});

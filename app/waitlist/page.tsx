@@ -17,10 +17,10 @@ export default function WaitlistPage() {
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Launching soon</p>
       <h1 className="mt-2 text-3xl font-extrabold text-ink sm:text-4xl">Be first to know</h1>
       <p className="mt-3 text-muted">
-        ShipMova isn&rsquo;t taking reservations or payments yet. Join the waitlist and we&rsquo;ll
-        message you when buyers in West Africa can reserve U.S. cars.
+        ShipMova isn&rsquo;t taking reservations or payments yet. Buying or selling, join the waitlist
+        and we&rsquo;ll message you when buyers in West Africa can reserve U.S. cars.
       </p>
-      <WaitlistForm source="site" heading="Join the waitlist" className="mt-8" />
+      <WaitlistForm source="site" askRole heading="Join the waitlist" intro="Leave an email or WhatsApp number, or both." className="mt-8" />
     </main>
   );
 }
